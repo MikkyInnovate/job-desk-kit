@@ -1,0 +1,6 @@
+.env
+.venv/
+data/
+packages/
+reports/
+__pycache__/

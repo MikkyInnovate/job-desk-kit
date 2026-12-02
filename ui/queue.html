@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Desk Queue</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#151515;--mute:#6b6862;--line:#e4e1da;--accent:#1f5fd1;--ok:#1d7a46;--you:#b4451f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,-apple-system,"Inter",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}.sub{color:var(--mute);margin:0 0 20px}
+.stats{display:flex;flex-wrap:wrap;gap:20px;padding:12px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.stats div b{display:block;font-size:22px}.stats div span{font-size:12.5px;color:var(--mute)}
+.job{border-bottom:1px solid var(--line);padding:18px 0}
+.top{display:flex;gap:14px;align-items:flex-start}
+.score{font-size:22px;font-weight:700;min-width:44px}
+.t{flex:1}.t h3{margin:0;font-size:16.5px}.meta{color:var(--mute);font-size:13.5px}
+.hook{margin:6px 0}.gaps{font-size:13.5px;color:var(--you)}
+.st{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#efece5;white-space:nowrap}
+.st.needs_you,.st.blocked{background:#f6dfd6;color:var(--you)}.st.submitted,.st.approved{background:#dff1e6;color:var(--ok)}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea{width:100%;min-height:150px;font:14px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:6px;margin-top:10px}
+a{color:var(--accent)}.claim{font-size:13px;color:var(--mute);margin-top:6px;white-space:pre-wrap}
+.empty{color:var(--mute);padding:30px 0}
+table.all{width:100%;border-collapse:collapse;font-size:14px}table.all td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}table.all td.s{font-weight:700;width:40px}table.all .m{color:var(--mute);font-size:12.5px}
+h2.sec{font-size:19px;margin:36px 0 4px}.conf{font-size:12px;font-weight:600}.conf.verified{color:var(--ok)}.conf.pattern{color:var(--accent)}.conf.guess,.conf.none{color:var(--you)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pill{font-size:12px;padding:2px 8px;border-radius:4px;background:#efece5;color:#3a3833}.pill.yes{background:#dff1e6;color:var(--ok)}.pill.global{background:#e3ebfa;color:var(--accent)}
+</style>
+</head>
+<body><main>
+<h1>Job Desk</h1><p class="sub">Your two gates. Pursue a job to send it to the writer. Approve a package to let it be applied.</p>
+<div class="stats" id="stats"></div>
+<h2 class=sec>Finish (daily batch)</h2><p class=sub>Filled and ready. These sites show a human-check puzzle at Submit. Click Finish, solve the puzzle, press Submit. About 10 seconds each.</p>
+<div id="finish"><p class="empty">Nothing waiting.</p></div>
+<h2 class=sec>Applications</h2>
+<div id="list"><p class="empty">Loading…</p></div>
+<h2 class=sec>All scored jobs</h2><p class=sub>Every job the matcher scored, best first. Only 75+ go to the writers.</p>
+<div id="all"></div>
+<h2 class=sec>Outreach</h2><p class=sub>Cold emails to real people at companies that fit you. Nothing is sent until you press Send.</p>
+<div id="leads"><p class="empty">No researched leads yet.</p></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return r.json()}
+async function load(){
+  const {jobs,report:r}=await (await fetch('/api/board')).json();
+  $('#stats').innerHTML=[['eligible',r.eligible],['scored',r.matched],['75+',r.qualified_75],['applied',r.applied],['interviews',r.interviews],['clean streak',`${r.clean_streak}/50`]].map(([k,v])=>`<div><b>${v??0}</b><span>${k}</span></div>`).join('');
+  $('#list').innerHTML=jobs.length?jobs.map(card).join(''):'<p class="empty">Nothing at 75+ yet.</p>';
+}
+function card(j){
+  const note=j.pkg['note.md'];
+  let acts='';
+  if(['qualified'].includes(j.status)) acts=`<button class=primary onclick="act('pursue','${j.id}')">Pursue</button><button onclick="act('skip','${j.id}')">Skip</button>`;
+  if(note && ['awaiting_approval','blocked','packaging','pursue','needs_you'].includes(j.status)) acts=`<textarea id="n-${j.id}" aria-label="Cover note">${esc(note)}</textarea>
+    <button class=primary onclick="approve('${j.id}')">Approve</button><button onclick="act('skip','${j.id}')">Skip</button>
+    ${j.has_cv?`<a href="/packages/${j.id}/${j.cv_name}" target=_blank>CV (PDF)</a>`:''}`;
+  return `<div class=job><div class=top><div class=score>${j.score}</div><div class=t>
+   <h3>${esc(j.title)}</h3><div class=meta>${esc(j.company)} · ${esc(j.location||'')} · ${esc(j.apply_method)} · <a href="${esc(j.apply_url)}" target=_blank>listing</a></div>
+   <div class=pills><span class="pill ${j.eligibility}">${j.eligibility==='yes'?'Hires from your country':'Global · '+esc(j.eligibility_reason||'')}</span><span class=pill>${j.pay_max?'$'+Math.round(j.pay_min/1000)+'k–$'+Math.round(j.pay_max/1000)+'k/yr':'Pay not posted'}</span></div><p class=hook>${esc(j.hook)}</p>${j.gaps.length?`<div class=gaps>Gaps: ${esc(j.gaps.join('; '))}</div>`:''}
+   ${j.note?`<div class=gaps>Needs you: ${esc(j.note)}</div>`:''}${j.claim?`<div class=claim>Claim check: ${esc(j.claim)}</div>`:''}
+   ${j.shot?`<a href="/packages/${j.id}/apply.png" target=_blank>form screenshot</a>`:''}
+   <div class=acts>${acts}</div></div><span class="st ${j.status}">${j.status.replace('_',' ')}</span></div></div>`;
+}
+async function act(a,id){await post(`/api/${a}/${id}`);load()}
+async function approve(id){const r=await post(`/api/approve/${id}`,{note:$('#n-'+id).value});if(!r.ok)alert(r.claim);load()}
+async function loadLeads(){
+  const {leads}=await (await fetch('/api/leads')).json();
+  if(!leads.length) return;
+  $('#leads').innerHTML=leads.map(l=>{
+    const who=l.contact_name?`${esc(l.contact_name)}, ${esc(l.contact_role||'')}`:esc(l.contact_role||'team inbox');
+    let acts='';
+    if(l.draft && ['awaiting_approval','blocked','drafting'].includes(l.status)) acts=`<textarea id="d-${l.id}" aria-label="Email draft">${esc(l.draft)}</textarea><button class=primary onclick="lead('approve','${l.id}')">Approve</button><button onclick="lead('skip','${l.id}')">Skip</button>`;
+    if(l.status==='approved') acts=`<button class=primary onclick="lead('send','${l.id}')">Send now</button><button onclick="lead('skip','${l.id}')">Skip</button>`;
+    return `<div class=job><div class=top><div class=score>${l.fit_score??'·'}</div><div class=t><h3>${esc(l.company)}</h3>
+      <div class=meta>${who} · ${esc(l.email||'no email')} <span class="conf ${l.email_conf}">${esc(l.email_conf||'')}</span>${l.sources&&l.sources.contact_source?` · <a href="${esc(l.sources.contact_source)}" target=_blank>source</a>`:''}</div>
+      <p class=hook>${esc(l.signal||'')}${l.hook?' · Hook: '+esc(l.hook):''}</p>${l.note?`<div class=gaps>${esc(l.note)}</div>`:''}
+      <div class=acts>${acts}</div></div><span class="st ${l.status}">${l.status.replace('_',' ')}</span></div></div>`}).join('');
+}
+async function lead(a,id){const body=a==='approve'?{draft:$('#d-'+id).value}:{};const r=await post(`/api/lead/${a}/${id}`,body);if(!r.ok)alert(r.claim);loadLeads()}
+async function loadAll(){
+  const {jobs}=await (await fetch('/api/all')).json();
+  $('#all').innerHTML=`<table class=all>${jobs.map(j=>`<tr><td class=s>${j.score}</td><td><a href="${esc(j.apply_url)}" target=_blank>${esc(j.title)}</a><div class=m>${esc(j.company)} · ${esc(j.location||'')} · ${j.pay_max?'$'+Math.round(j.pay_min/1000)+'k–$'+Math.round(j.pay_max/1000)+'k':'pay not posted'} · ${esc(j.eligibility)}</div></td><td class=m>${esc(j.status)}</td></tr>`).join('')}</table>`;
+}
+async function loadFinish(){
+  const {jobs}=await (await fetch('/api/finish')).json(); if(!jobs.length) return;
+  $('#finish').innerHTML=jobs.map(j=>`<div class=job><div class=top><div class=t><h3>${esc(j.title)}</h3><div class=meta>${esc(j.company)}</div></div><button class=primary onclick="finish('${j.id}',this)">Finish</button></div></div>`).join('');
+}
+async function finish(id,b){await post('/api/finish/'+id);b.textContent='Opened: solve the puzzle and submit';b.disabled=true}
+load();loadLeads();loadAll();loadFinish();
+</script>
+</body></html>

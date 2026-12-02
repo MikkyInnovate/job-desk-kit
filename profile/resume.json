@@ -1,0 +1,23 @@
+{
+ "name": "Ada Example",
+ "headline": "Product Designer | UI/UX | Design Systems",
+ "location": "Remote (UTC+0)",
+ "contact": {"email": "you@gmail.com",
+   "links": [{"label": "Portfolio", "text": "your-portfolio.com", "url": "https://your-portfolio.com"},
+             {"label": "LinkedIn", "text": "LinkedIn", "url": "https://www.linkedin.com/in/your-handle/"}]},
+ "summary": "Product designer with 3 years designing fintech and SaaS products, from research to shipped UI.",
+ "skills": [{"group": "Skills", "items": ["Product Design", "UI/UX Design", "Design Systems", "Figma", "Prototyping", "User Research"]}],
+ "experience": [
+  {"id": "acme", "company": "Acme Pay", "role": "Product Designer", "location": "Remote", "arrangement": "Full-time",
+   "dates": "2024 – Present", "context": "Payments app for small businesses",
+   "bullets": ["Redesigned onboarding; sign-up completion up 18%.", "Built the first design system (40 components) used by 3 squads."]}
+ ],
+ "projects": [{"id": "side-project", "name": "Side Project", "dates": "2025", "url": "https://example.com", "urlText": "example.com",
+   "text": "Designed and shipped a habit tracker used by 200 people."}],
+ "more": [],
+ "awards": [],
+ "press": [],
+ "education": [{"school": "Example University", "degree": "B.Sc. Computer Science", "dates": "2022"}],
+ "certifications": [],
+ "pdf": "Ada-Example-CV.pdf"
+}

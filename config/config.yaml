@@ -1,0 +1,57 @@
+# ─── Job Desk config. Fill in every "CHANGE ME" before the first run. ───
+min_score: 75            # only jobs the matcher scores ≥ this reach your queue
+autopilot: false         # false = you click Submit on every application (strongly recommended to start)
+caps:
+  applications: 5        # per day
+  emails: 10             # cold emails per day (shared with application emails)
+
+me:                      # used to fill application forms and sign emails
+  full_name: Ada Example                     # CHANGE ME
+  first_name: Ada                            # CHANGE ME
+  last_name: Example                         # CHANGE ME
+  phone: '+1 555 000 0000'                   # CHANGE ME
+  location: City, Country                    # CHANGE ME
+  linkedin: https://www.linkedin.com/in/your-handle/   # CHANGE ME
+  portfolio: https://your-portfolio.com      # CHANGE ME
+  x: https://x.com/yourhandle                # optional
+
+home:                    # drives the "can they hire me where I live?" check
+  country: Ghana         # CHANGE ME (as written in job posts, e.g. "Nigeria", "Kenya", "Portugal")
+  iso2: GH               # CHANGE ME (2-letter country code)
+  city: Accra            # CHANGE ME
+  also_ok: [africa, emea, gmt, "utc+0"]   # plain words or phrases for regions that include you
+
+email:
+  via: gmail
+  from: you@gmail.com    # CHANGE ME. App password goes in .env, never here
+  keychain_service: job-desk-gmail
+  spacing_minutes: 6
+
+roles:
+- product designer
+- ui/ux designer
+- design systems
+- web designer
+employment: [full-time, contract, freelance, part-time]
+
+work_authorization_note: 'Where I can legally work. Legal questions always come back to me.'   # CHANGE ME
+
+target_pay:
+  min_usd_year: 0        # set per run with: desk.py set-pay --min 50000 --note "..."
+  note: ''
+
+# Regexes that must NEVER appear in anything sent (claims you can't back up, private info).
+blocked_phrases:
+- 'job offer'
+# - 'some unverified metric'
+
+standard_answers:   # factual screening answers (regex on the question → answer). "ESCALATE" = ask me.
+  "country.*(reside|live|based)|where do you (currently )?(live|reside)": "CHANGE ME"
+  "years of (professional )?experience": "CHANGE ME"
+  "tools|softwares?|software you": "Figma, ..."
+  "language.*proficient|business proficient": "English"
+  "time ?zone": "CHANGE ME"
+  "notice period|when can you start": "ESCALATE"
+  "salary expectation|expected (pay|salary|compensation)|compensation expectation|desired (salary|pay)": "ESCALATE"
+  "open to relocat|willing to relocate": "ESCALATE"
+  "previous (role|salary|pay)|current (salary|pay|compensation)|were you making|salary history": "I'd prefer to discuss compensation expectations rather than past pay."

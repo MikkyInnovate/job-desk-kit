@@ -1,0 +1,35 @@
+# The ONLY truth about you. Agents may only use facts here and in resume.json.
+# status: verified (provable) · unverified (true, no proof to hand) · blocked (never use)
+identity:
+  name: Ada Example
+  email: you@gmail.com
+  location: City, Country, remote (UTC+0)
+  links:
+    portfolio: https://your-portfolio.com
+    linkedin: https://www.linkedin.com/in/your-handle/
+  headline: Product Designer | UI/UX | Design Systems
+  seniority: 'mid-level (3 yrs)'
+
+experience:
+- id: acme                      # ids must match resume.json experience ids
+  company: Acme Pay
+  role: Product Designer
+  where: Remote
+  dates: 2024 – Present
+  status: verified
+
+metrics:                        # every number an agent may quote. Nothing else gets a number.
+- id: m-acme-onboarding
+  claim: Redesigned onboarding; sign-up completion up 18%
+  source: product analytics dashboard
+  status: verified
+
+projects: [side-project]
+awards_press: []
+education:
+- claim: B.Sc. Computer Science, Example University, 2022
+  status: verified
+certifications: []
+skills: [Product Design, UI/UX Design, Design Systems, Figma, Prototyping]
+
+never_claim: [anything under NDA]   # things agents must never mention
